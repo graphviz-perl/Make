@@ -23,7 +23,9 @@ my $info = Make->new(
     Vars     => { MAKE => "$^X $0" },
     Jobs     => $opt{j},
 );
-$info->parse($opt{f});
+# -f - reads from stdin.
+my $file = defined($opt{f}) && $opt{f} eq '-' ? \*STDIN : $opt{f};
+$info->parse($file);
 
 if ( $opt{D} ) {
     require Data::Dumper;

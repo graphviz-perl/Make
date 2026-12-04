@@ -136,6 +136,14 @@ SKIP: {
   is $m->{Vars}{'.DEFAULT_GOAL'}, 'all';
 }
 
+{
+# Test that $m->parse understands file handles too.
+  my $m = Make->new;
+  open my $tfh, '<', \"all: sbar sfoo\n\techo larry\n\techo howdy\n";
+  $m->parse($tfh);
+  is $m->{Vars}{'.DEFAULT_GOAL'}, 'all';
+}
+
 my (undef, $tempfile) = tempfile;
 my $m = Make->new;
 $m->parse(\sprintf <<'EOF', $tempfile);
