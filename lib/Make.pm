@@ -15,6 +15,7 @@ use File::Temp;
 use Text::Balanced qw(extract_bracketed);
 use Text::ParseWords qw(parse_line);
 use File::Spec::Functions qw(file_name_is_absolute);
+use Scalar::Util qw(openhandle);
 use constant DEBUG => $ENV{MAKE_DEBUG};
 require Make::Functions;
 
@@ -466,6 +467,8 @@ sub parse {
   if (ref $file eq 'SCALAR') {
     open my $tfh, "+<", $file;
     $fh = $tfh;
+  } elsif (my $ofh = openhandle($file)) {
+    $fh = $ofh;
   } else {
     $file = $self->find_makefile($file);
     $fh   = $self->fsmap->{fh_open}->('<', $file);
@@ -883,6 +886,8 @@ Parses the given makefile. If none or C<undef>, these files will be tried,
 in order: F<GNUmakefile> if L</GNU>, F<makefile>, F<Makefile>.
 
 If a scalar-ref, will be makefile text.
+
+If an open filehandle, the makefile will be read from it.
 
 Returns the make object for chaining.
 
